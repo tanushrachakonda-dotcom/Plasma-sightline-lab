@@ -1,0 +1,104 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>One Extra Sightline | Teaching Lab</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:auto;max-width:1260px;padding:30px;background:radial-gradient(circle at 75% 0%,#153d56,#07121f 48%);color:#d6e9f4;font:15px/1.55 system-ui}h1{font-size:clamp(35px,6vw,70px);line-height:1.05;letter-spacing:-.06em;margin:8px 0 16px;color:white}h2{font-size:20px;margin:0 0 12px;color:white}h3{color:#6ee0db;margin:10px 0}small,strong{color:#6ee0db}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:22px 0}section,.panel{background:#0e2232;border:1px solid #234353;border-radius:18px;padding:22px;min-width:0;box-shadow:0 12px 35px #0004}button,select{background:#173748;color:#eafaff;padding:9px 12px;border:1px solid #386576;border-radius:9px;font:inherit;cursor:pointer}button:hover,select:hover{border-color:#ffca73}button[aria-pressed=true]{background:#187e86}#grid{display:grid;gap:3px;margin:18px auto;max-width:450px}#grid button{width:100%;min-width:0;aspect-ratio:1;padding:0;border:0;font:bold clamp(10px,2.8vw,15px) system-ui;border-radius:12%;position:relative}#grid button:hover{outline:2px solid #ffca73}i{position:absolute;right:6%;top:6%;background:#fff;border:1px solid #163244;border-radius:50%;width:19%;height:19%}label{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}input{accent-color:#6ee0db;flex:1;min-width:60px}output{display:block;background:#12384a;color:white;padding:16px;border-radius:13px}b{font-variant-numeric:tabular-nums}output b{font-size:30px;display:block}.track{height:16px;background:#284250;border-radius:8px;position:relative;margin:10px 0 20px}.track span,.track em{position:absolute;height:100%;border-radius:8px;min-width:3px}.track em{background:#ffca73;width:3px;height:24px;top:-4px}p{margin:10px 0 16px}aside{background:#123a47;padding:14px;border-radius:12px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px;text-align:left;border-bottom:1px solid #315063}th{color:#6ee0db}#geometry svg{width:100%;height:160px}#prediction{width:100%;min-height:70px;margin:12px 0}#result[hidden]{display:none}footer{font-size:14px}.muted{color:#9ab2c1} @media(max-width:760px){main{grid-template-columns:1fr}body{padding:15px}}
+</style>
+<small>INTERACTIVE NOTEBOOK　 /　 FICTIONAL SYNTHETIC DATA</small><h1>One extra sightline</h1>
+<p>How much emission could hide inside the gold frame? Test what a detector can tell you from sums alone.</p>
+<button id=mini>2 × 2 lesson</button> <button id=full>8 × 8 lab</button> <button id=reset>Reset</button> <button id=contradict>Inconsistent readings</button>
+<main><section><h2>01　Paint the source</h2>
+<label>Brush <input type=range min=0 max=9 value=6 id=brush><b id=ink>6</b></label>
+<button id=generate>New pattern</button> <button id=clearMap>Clear cells</button>
+<div id=grid></div><div id=geometry aria-label="Schematic viewing geometry"></div>
+<strong>Gold frame = target　 •　 White dots = extra line</strong>
+<p>Tap a cell to set its emission. Tap a total above or left to switch that sensor off or on. A dash means no reading. A zero is a measured sum.</p>
+<aside id=tip></aside></section>
+<section><h2>02　Compare the bounds</h2>
+<label>Extra line <select id=line><option>↘ Main diagonal</option><option>↗ Opposite diagonal</option><option>↘ One column right</option><option>↗ One column left</option><option>↔ Repeat row 1</option></select></label>
+<label>Sum tolerance <input id=tol type=range min=0 max=3 step=.25 value=0><b id=eps></b></label>
+<p id=prediction>Predict first. Will the extra line shrink the target interval, leave it unchanged, or resolve an unbounded case?</p><button id=reveal>Reveal bounds</button><div id=result hidden><output id=actual></output><div id=chart aria-live=polite></div><h3>Measurements</h3><div id=measurements></div><h3>Bounds</h3><div id=boundsTable></div></div>
+<aside id=effect></aside>
+<p>Each bar spans the smallest to largest possible target sum. The orange tick marks the painted truth. Width measures ambiguity, not reconstruction error or a confidence level.</p></section></main><section class=panel><h2>Verify by hand · 2 × 2</h2><p>Start with map [6, 0; 0, 6]. Each row and column totals 6. Set the bottom-right cell to t. Then the other diagonal cell is t and the two off-diagonal cells are 6 − t. Nonnegativity allows 0 ≤ t ≤ 6. So the target (top-left) has q=t and W=6. The main diagonal reads 2t. Its value 12 forces t=6, so q_min=q_max=6 and W=0. Flip columns. All four row/column totals remain 6, but the main diagonal now reads 0 and forces t=0.</p><p>A point-estimate model that selects the exact-fit map with the smallest sum of squared cells gives 3 in every cell. It fits all four totals, even though the painted target is 6. That 3 depends on the selection rule. The feasible-range model says 0–6 before the diagonal and 6–6 afterward. A repeated row or column reading is redundant. It cannot remove any feasible maps. If all measurements of a target cell disappear, its maximum can be unbounded. If row totals add to 13 while column totals add to 12 in an exact 2 × 2 experiment, no nonnegative map fits both. Try <b>Inconsistent readings</b> above.</p></section>
+<footer><h2>How the model works</h2>
+<p>Stack the cells into a list x. Each row of the measurement matrix A marks cells on one active line with 1 and all others with 0. Multiplying Ax adds those cells. The painted map supplies exact readings y in arbitrary units. Every candidate must satisfy |Ax − y| ≤ ε and x ≥ 0. The region indicator c gives q = cᵀx. Separate linear programs find q_min and q_max. W = q_max − q_min. When baseline W is positive and finite, reduction is 100 × (W_before − W_after) / W_before. The brush stops at 9, but candidate cells can take any nonnegative real value.</p>
+<p>A browser simplex solver minimizes and maximizes the framed sum separately. Adding a line can rule out maps, so the interval can shrink or stay unchanged. An uncovered target cell can grow without limit. Values are rounded to two decimals when needed.</p>
+<p>AI-assisted teaching prototype for understanding the original fusion tomography proposal. The 8 × 8 target is the bottom-right 3 × 3 square, a generic region only. All displayed cases are illustrations, not research findings or a real fusion device. Browser values should be checked against the Python reference before scientific use. This is a teaching simulation, with no physical findings or hardware. Real optical measurements would need collimation to restrict viewing angles, detector calibration and weights based on actual paths through the source. Conduct and understand your own research independently and acknowledge AI help.</p></footer>
+<script>
+const $=id=>document.getElementById(id),fmt=x=>Number.isFinite(x)?+x.toFixed(2):'∞'
+let n,x,off,revealed=false,inconsistent=false
+// Optimize changes from the painted source. Delta = positive - negative.
+// Nonnegative slacks give a feasible basis even at zero tolerance.
+function bounds(x,A,c,t){
+ const N=x.length,D=2*N,M=2*A.length+N,L=D+M,truth=c.reduce((s,v,i)=>s+v*x[i],0)
+ function solve(sign){
+ let T=Array.from({length:M+1},()=>new Float64Array(L+1)),basis=[]
+ for(let i=0;i<=M;i++){
+ let r=T[i]
+ if(i<M){basis[i]=D+i;r[D+i]=1;r[L]=i<2*A.length?t:x[i-2*A.length]}
+ for(let j=0;j<N;j++){
+ r[j]=i===M?-sign*c[j]:i<2*A.length?(i%2?-1:1)*A[i>>1][j]:-(j===i-2*A.length)
+ r[j+N]=-r[j]
+ }}
+ for(let step=0;step<5000;step++){
+ let j=T[M].findIndex((v,k)=>k<L&&v< -1e-8)
+ if(j<0)return truth+sign*T[M][L]
+ let p=-1,best=Infinity
+ for(let i=0;i<M;i++)if(T[i][j]>1e-8){
+ let q=T[i][L]/T[i][j]
+ if(q<best-1e-9||Math.abs(q-best)<1e-9&&basis[i]<basis[p]){p=i;best=q}}
+ if(p<0)return sign*Infinity
+ basis[p]=j
+ let r=T[p],a=r[j]
+ for(let k=0;k<=L;k++)r[k]/=a
+ for(let h=0;h<=M;h++)if(h!==p){
+ let u=T[h],f=u[j]
+ if(f)for(let k=0;k<=L;k++)u[k]-=f*r[k]
+ }}
+ throw Error('Iteration limit')
+ }
+ return [solve(-1),solve(1)]
+}
+function start(size){
+ n=size;revealed=false;inconsistent=false;off=new Set(n===8?[2,5]:[]);$('tol').value=0;$('line').selectedIndex=0;$('brush').value=$('ink').textContent=6
+ x=n===2?[6,0,0,6]:Array.from({length:64},(_,i)=>Math.round(9*Math.exp(-((i%8-3.5)**2+((i>>3)-3.5)**2)/2)))
+ $('mini').setAttribute('aria-pressed',n===2);$('full').setAttribute('aria-pressed',n===8)
+ $('generate').textContent=n===2?'Flip columns':'New pattern'
+ $('tip').textContent=n===2?'Flip the columns. Both maps give four totals of 6 at reset, yet the top-left cell changes from 6 to 0. Which reading tells them apart?':'Rows 3 and 6 start offline. Restore them one at a time, then compare diagonals. Can you find a line that adds no information about the target?'
+ draw()
+}
+
+function draw(){
+ const mask=f=>x.map((_,i)=>+f(Math.floor(i/n),i%n)),sum=m=>m.reduce((a,v,i)=>a+v*x[i],0)
+ let c=mask((r,k)=>n===2?r+k===0:r>=5&&k>=5),d=mask((r,k)=>[r===k,r+k===n-1,k===r+1,r+k===n-2,r===0][$('line').selectedIndex]),A=[],g=$('grid'),t=+$('tol').value
+ g.replaceChildren(document.createElement('div'));g.style.gridTemplateColumns='repeat('+(n+1)+',minmax(0,1fr))'
+ function button(v,name,fn){
+ let b=document.createElement('button');b.textContent=v;b.title=name;b.setAttribute('aria-label',name+' '+v);b.onclick=()=>{fn();draw();g.children[index].focus({preventScroll:true})};let index=g.children.length;g.append(b);return b}
+ function sensor(i){
+ let m=mask((r,k)=>i<n?r===i:k===i-n),on=!off.has(i)
+ if(on)A.push(m)
+ let b=button(on?sum(m):'—',(i<n?'Row ':'Column ')+(i%n+1),()=>{inconsistent=false;revealed=false;on?off.add(i):off.delete(i)})
+ if(!on)b.style.background='#fbdcd4'}
+ for(let k=n;k<2*n;k++)sensor(k)
+ x.forEach((v,i)=>{
+ if(i%n===0)sensor(i/n)
+ let b=button(v,'Cell '+(1+Math.floor(i/n))+','+(1+i%n)+' value',()=>{inconsistent=false;revealed=false;x[i]=+$('brush').value})
+ b.style.background='hsl('+(216-v*5)+' 62% '+(15+v*6)+'%)';b.style.color=v<6?'white':'#102635'
+ if(c[i])b.style.boxShadow='inset 0 0 0 3px #ffbf39'
+ if(d[i])b.append(document.createElement('i'))
+ })
+ let a=sum(c);$('eps').textContent='±'+t;$('actual').innerHTML='Painted target sum<b>'+a+'</b>Extra line reads '+sum(d)+' ± '+t; $('result').hidden=!revealed; $('effect').textContent=revealed?'':'Make your prediction, then reveal the bounds.';
+ $('geometry').innerHTML='<svg viewBox="0 0 300 160"><rect x="42" y="12" width="120" height="120" fill="#173748" stroke="#6ee0db"/><path d="M42 12 L162 132 M42 132 L162 12" stroke="#ffca73" stroke-width="2"/><path d="M25 35 H180 M25 75 H180 M25 115 H180" stroke="#5ba9d2" stroke-width="2"/><text x="190" y="45" fill="white" font-size="12">row views</text><text x="190" y="80" fill="#ffca73" font-size="12">candidate lines</text><text x="190" y="112" fill="#9ab2c1" font-size="11">schematic only</text></svg>'
+ if(inconsistent){$('chart').textContent='Infeasible. Exact row totals 13 disagree with exact column totals 12. No feasible x exists.';$('measurements').innerHTML='<p>Rows: 7 + 6 = 13. Columns: 6 + 6 = 12.</p>';$('boundsTable').textContent='No minimum, maximum, width, or percentage exists for an empty feasible set.';$('effect').textContent=revealed?'The readings contradict conservation of the same four cell values.':'Make your prediction, then reveal.';return}
+ $('measurements').innerHTML='<table><tr><th>View</th><th>Status</th><th>Reading</th></tr>'+Array.from({length:2*n},(_,i)=>{let m=mask((r,k)=>i<n?r===i:k===i-n);return '<tr><td>'+(i<n?'Row ':'Column ')+(i%n+1)+'</td><td>'+(off.has(i)?'failed':'working')+'</td><td>'+(off.has(i)?'—':sum(m))+'</td></tr>'}).join('')+'<tr><td>Extra</td><td>candidate</td><td>'+sum(d)+'</td></tr></table>';
+ try{
+ let B=[bounds(x,A,c,t),bounds(x,[...A,d],c,t)],max=Math.max(1,...B.flat().filter(Number.isFinite))*1.15
+ $('chart').innerHTML=B.map(([l,h],i)=>'<p><strong>'+(i?'With extra line':'Active rows & columns')+'</strong><br><b>'+fmt(l)+' – '+fmt(h)+'</b>　 Width '+fmt(h-l)+'</p><div class=track><span style="background:'+(i?'#078779':'#879aba')+';left:'+100*l/max+'%;width:'+100*((isFinite(h)?h:max)-l)/max+'%"></span><em style="left:'+100*a/max+'%"></em></div>').join('')+'<small>Shared scale 0 to '+fmt(max)+' · ∞ extends beyond chart</small>'
+ let [u,v]=B.map(([l,h])=>h-l); $('boundsTable').innerHTML='<table><tr><th>Case</th><th>q min</th><th>q max</th><th>W</th></tr>'+B.map(([l,h],i)=>'<tr><td>'+(i?'With extra':'Before')+'</td><td>'+fmt(l)+'</td><td>'+fmt(h)+'</td><td>'+fmt(h-l)+'</td></tr>').join('')+'</table>'; $('effect').textContent=!revealed?'Make your prediction, then reveal.':isFinite(u)&&u>1e-8?'Width reduction '+fmt(100*(u-v)/u)+'% ('+fmt(u-v)+' units).':isFinite(u)?'Baseline width is zero, so percentage reduction is undefined.':isFinite(v)?'The extra line makes the upper bound finite; percentage reduction is undefined.':'Unbounded interval remains; percentage reduction is undefined.'
+ }catch(e){$('chart').textContent='Numerical solver did not return a trustworthy result. Try reset.';$('effect').textContent=''}
+}
+$('brush').oninput=e=>$('ink').textContent=e.target.value
+$('line').onchange=$('tol').oninput=()=>{revealed=false;inconsistent=false;draw()}; $('reveal').onclick=()=>{revealed=true;draw()}; $('contradict').onclick=()=>{start(2);inconsistent=true;draw()}
+$('mini').onclick=()=>start(2);$('full').onclick=()=>start(8);$('reset').onclick=()=>start(n)
+$('generate').onclick=()=>{x=n===2?x.map((_,i)=>x[i^1]):x.map(()=>Math.floor(Math.random()*10));revealed=false;inconsistent=false;draw()}
+$('clearMap').onclick=()=>{x.fill(0);revealed=false;inconsistent=false;draw()}
+start(2)
+</script></html>
